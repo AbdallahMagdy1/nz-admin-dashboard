@@ -1,0 +1,23 @@
+
+
+to install tailwind correcly first delete 
+
+
+run npm install -D tailwindcss@3.4.0 postcss autoprefixer
+npx tailwindcss init -p
+
+
+@tailwindcss/postcss is for Tailwind v4; you’re on v3.4. Remove it:
+
+npm remove @tailwindcss/postcss
+
+
+and then create postcss.config.js with // postcss.config.js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+
+

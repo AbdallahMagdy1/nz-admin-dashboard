@@ -1,0 +1,8 @@
+export default function MonthlyReport() {
+  return (
+    <div className="bg-white dark:bg-neutral-800 rounded-lg shadow p-6">
+      <h2 className="text-xl font-semibold mb-4">التقرير الشهري</h2>
+      <p>This is the monthly report content.</p>
+    </div>
+  );
+}

@@ -1,103 +1,113 @@
-import Image from "next/image";
+// src/app/page.tsx
+'use client';
+
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import CredentialPage from './presentation/components/features/CredentialPage';
+import LoginPage from './presentation/components/features/LoginPage';
+import { useAuth } from './presentation/hooks/useAuth';
+import LoadingSpinner from './presentation/components/ui/Loading-spinner-v1';
+import { useEffect } from 'react';
+
+type AppState = 'credential' | 'login' | 'dashboard';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [appState, setAppState] = useState<AppState>('credential');
+  const [clientCode, setClientCode] = useState('');
+  const { login, userData, error, isLoading, logout } = useAuth();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  useEffect(() => {
+    const cachedClientCode = localStorage.getItem('cachedClientCode');
+    if (cachedClientCode) {
+      setClientCode(cachedClientCode);
+      setAppState('login');
+    }
+  }, []);
+
+  const handleCredentialSubmit = (credential: string) => {
+    localStorage.setItem('cachedClientCode', credential); // Cache credential
+    setClientCode(credential);
+    setAppState('login');
+  };
+
+  const handleBackToCredential = () => {
+    setAppState('credential');
+    setClientCode('');
+  };
+
+  const handleLogin = async (loginData: {
+    clientCode: string;
+    userName: string;
+    password: string;
+    empBarCode: string;
+    empPinCode: number;
+    deviceID: number;
+  }) => {
+    try {
+      await login(loginData);
+      setAppState('dashboard');
+    } catch (err) {
+      // Error is handled by the useAuth hook
+      console.error('Login failed:', err);
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    localStorage.removeItem('cachedClientCode'); // Clear cached credential on logout
+    setAppState('credential');
+    setClientCode('');
+  };
+
+  return (
+    <div className="min-h-screen bg-light-background dark:bg-dark-background">
+      {isLoading && (
+        <LoadingSpinner
+          size="large"
+          text="Logging in..."
+          overlay={true}
+        />
+      )}
+
+      {appState === 'credential' && !isLoading && (
+        <div className="flex items-center justify-center p-4 min-h-screen">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="w-full max-w-md"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            <CredentialPage onSubmit={handleCredentialSubmit} />
+          </motion.div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      )}
+
+      {appState === 'login' && !isLoading && (
+        <div className="flex items-center justify-center p-4 min-h-screen">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="w-full max-w-md"
+          >
+            <LoginPage
+              clientCode={clientCode}
+              onBack={handleBackToCredential}
+              onLogin={handleLogin}
+              error={error}
+              isLoading={isLoading}
+            />
+          </motion.div>
+        </div>
+      )}
+
+      {appState === 'dashboard' && (
+        <LoadingSpinner
+          size="large"
+          text="Navigating to Dashboard..."
+          overlay={true}
+        />
+      )}
     </div>
   );
 }
